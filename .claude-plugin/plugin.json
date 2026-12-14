@@ -1,0 +1,8 @@
+{
+  "name": "forecast-filter",
+  "version": "0.1.0",
+  "description": "Audit forecasts against seven tests drawn from 25 centuries of predictions, and build original forecasts from credible primary sources.",
+  "author": { "name": "jvhnlee" },
+  "license": "CC-BY-4.0",
+  "keywords": ["forecasting", "prediction", "rubric", "audit", "research", "statistics"]
+}

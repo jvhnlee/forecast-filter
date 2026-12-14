@@ -1,0 +1,16 @@
+{
+  "name": "forecast-filter",
+  "owner": {
+    "name": "jvhnlee"
+  },
+  "metadata": {
+    "description": "Skills for auditing and building forecasts with the seven-test Forecast Rubric."
+  },
+  "plugins": [
+    {
+      "name": "forecast-filter",
+      "source": "./",
+      "description": "Audit forecasts against the seven Forecast Filter tests and build original forecasts from credible primary sources."
+    }
+  ]
+}

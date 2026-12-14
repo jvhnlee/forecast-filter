@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- Forecast Filter report template (see design.md). Copy <head> unchanged. Replace {{…}}; repeat blocks marked REPEAT; delete OPTIONAL blocks if empty.
+Icons (Lucide, inline):
+  check (pass 1):   <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  minus (pass 0.5): <svg viewBox="0 0 24 24" fill="none" stroke="#13233F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+  x (pass 0):       <svg viewBox="0 0 24 24" fill="none" stroke="#646C7A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+Pass cell classes: pf (1), ph (0.5), pn (0). Depth cells: d0 to d4, or na (not relevant). Tray words: s0 not considered, s1 set aside, s2 used, s3 load-bearing; order strongest first.
+Verdict chips: v pos (supports, supported), v neg (undermines, contradicted), v dis (found, context), v neu (partly, unverifiable, statement). -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13233F;--ink:#1d1d1f;--ink2:#2a2f38;--ink3:#3a4150;--muted:#4A5160;--faint:#646C7A;--surface:#F3F5F8;--tpos:#D9E5F5;--tneg:#F3D9D4;--tdis:#FBEFD5;--tray:rgba(19,35,63,.065);
+--pf:#2B63B0;--ph:#A9C2E6;--pn:#E8EBF0;--d0:#EEF0F3;--d1:#E3ECF8;--d2:#C5D7F0;--d3:#94B5E3;--d4:#2B63B0;--s3c:#14998A;--s4c:#C8901A;
+--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Source Serif 4",Georgia,serif}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.56 var(--serif);font-variant-numeric:oldstyle-nums proportional-nums}
+.page{max-width:760px;margin:0 auto;padding:48px 24px 80px}
+h1,h2,h3,.fig-title,.legend,.tstrip,.dm,.tray,.panel-k,.card h3,.nrn,.tile .n,.bars,.tbl,.v,.toc,.credit{font-family:var(--sans);font-variant-numeric:lining-nums tabular-nums}
+h1{font-size:40px;line-height:1.12;letter-spacing:-.022em;font-weight:700;color:var(--navy);margin:0 0 20px}
+h2{font-size:23px;line-height:1.22;font-weight:700;color:var(--navy);margin:48px 0 12px}
+h3{font-size:17px;line-height:1.3;font-weight:700;color:var(--navy);margin:0 0 4px}
+p{margin:0 0 12px}
+p strong,.nri strong{font-weight:700;color:var(--navy)}
+a{color:var(--navy)}
+.panel{display:grid;grid-template-columns:40px 1fr;gap:16px;background:var(--surface);border-radius:8px;padding:16px 20px 6px;margin:0 0 16px;font-size:16px;line-height:1.45}
+.panel svg{width:30px;height:30px;stroke:var(--navy);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.panel p{margin:0 0 10px}.panel-k{font-weight:600;font-size:15px;color:var(--navy)}
+.tstrip{display:grid;grid-template-columns:repeat(7,1fr) .8fr;gap:4px;margin:0 0 24px}
+.tc{display:flex;flex-direction:column;gap:5px}.tc .pc{height:30px}
+.tc span{font-size:12px;line-height:1.2;color:var(--ink3);text-align:center}
+.tot{font-weight:700;font-size:24px;line-height:30px;color:var(--navy);text-align:center}.tot span{display:block;font-weight:400;font-size:12px;line-height:1.2;color:var(--ink3)}
+.pc{border-radius:4px;display:flex;align-items:center;justify-content:center}.pc svg{width:15px;height:15px}
+.pf{background:var(--pf)}.ph{background:var(--ph)}.pn{background:var(--pn)}
+.toc{list-style:none;margin:0;padding:0;columns:2;font-size:14px;line-height:1.9}.toc a{text-decoration:none}
+.fig{margin:16px 0 22px;break-inside:avoid}
+.fig-title{font-size:16px;font-weight:700;color:var(--navy);letter-spacing:-.005em;margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink3);margin:0 0 8px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.legend .tray{display:inline-flex}
+.scroll{overflow-x:auto}
+.dm{display:grid;gap:3px;min-width:640px}
+.dr{display:grid;grid-template-columns:150px 36px 1fr;gap:4px}
+.dn{font-size:15px;font-weight:600;color:var(--navy);display:flex;align-items:center;line-height:1.2}
+.dcs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.dc{border-radius:4px;font-size:12px;line-height:1.18;padding:6px;min-height:40px;display:flex;align-items:center;color:var(--navy)}
+.d0{background:var(--d0);color:var(--faint)}.d1{background:var(--d1)}.d2{background:var(--d2)}.d3{background:var(--d3)}.d4{background:var(--d4);color:#fff}.na{background:transparent;color:var(--faint);font-style:italic}
+.dt{margin:-1px 0 8px}
+.tray{background:var(--tray);border-radius:6px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;line-height:1.3}
+.s0{color:var(--faint);font-weight:400}.s1{color:var(--muted);font-weight:400}.s2{color:var(--navy);font-weight:500}.s3{color:var(--navy);font-weight:700}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:16px 0 22px}
+.card{background:var(--surface);border-radius:8px;padding:14px 18px 10px;font-size:15px;line-height:1.42;color:var(--ink2)}
+.card:last-child:nth-child(odd){grid-column:1/-1}
+.card h3{display:flex;align-items:center;gap:10px}.card h3 .pc{width:24px;height:24px;flex:none}
+.card p{margin:0 0 8px}
+.v{display:inline-block;font-size:12px;font-weight:600;line-height:1;padding:4px 7px;border-radius:4px;color:var(--navy);margin-right:6px;vertical-align:1px}
+.v.pos{background:var(--tpos)}.v.neg{background:var(--tneg)}.v.dis{background:var(--tdis)}.v.neu{background:var(--surface)}
+.note{border-radius:8px;padding:14px 18px 4px;margin:0 0 16px;font-size:16px;line-height:1.45}.note.dis{background:var(--tdis)}.note.pos{background:var(--tpos)}.note.neg{background:var(--tneg)}
+.nr{display:grid;gap:4px;margin:12px 0 20px}
+.nri{display:grid;grid-template-columns:22px 1fr;gap:8px;background:var(--surface);border-radius:6px;padding:10px 16px;font-size:15px;line-height:1.42;break-inside:avoid}
+.nri p{margin:0}.nrn{font-weight:700;font-size:17px;line-height:1.3;color:var(--navy)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:7px;margin:16px 0 22px}
+.tile{background:var(--surface);border-radius:10px;padding:18px 20px 14px}
+.tile .n{font-size:48px;line-height:1;font-weight:700;color:var(--navy);letter-spacing:-.02em}
+.tile .l{font-size:16px;line-height:1.4;margin-top:8px;color:var(--ink)}
+.bars{display:grid;grid-template-columns:minmax(150px,13rem) 1fr;gap:8px 14px;align-items:center;font-size:14px;color:var(--ink3)}
+.bw{display:flex;align-items:center;gap:8px}
+.bar{height:14px;border-radius:0 4px 4px 0;min-width:4px}.bar.b3{background:var(--s3c)}.bar.b4{background:var(--s4c)}
+.bv{font-weight:600;color:var(--ink);white-space:nowrap}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:14px;line-height:1.4}
+.tbl th{text-align:left;font-weight:600;color:var(--navy);padding:4px 12px}
+.tbl td{background:var(--surface);padding:10px 12px;vertical-align:top}
+.tbl td:first-child{border-radius:6px 0 0 6px}.tbl td:last-child{border-radius:0 6px 6px 0}
+.refs{margin:0 0 12px;padding-left:1.6em;font-size:15px;line-height:1.5}.refs li{margin-bottom:6px;padding-left:.2em}.refs a{color:var(--muted);text-decoration:none;word-break:break-all}
+.credit{margin-top:56px;font-size:13px;color:var(--muted)}
+@media (max-width:640px){h1{font-size:30px}.cards{grid-template-columns:1fr}.toc{columns:1}.tstrip{grid-template-columns:repeat(4,1fr)}}
+@media print{.page{max-width:none;padding:0}h2{break-after:avoid}}
+</style>
+</head>
+<body><div class="page">
+
+<!-- H1 states the finding, title case, never a question. -->
+<h1>{{Declarative Finding in Title Case}}</h1>
+
+<div class="panel"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><div>
+  <p><span class="panel-k">Forecaster:</span> {{name, role}}</p>
+  <p><span class="panel-k">Position when forecasting:</span> {{stakes, venue, date}}</p>
+  <p><span class="panel-k">Forecast:</span> {{the claim made precise, interpreted if so}}</p>
+  <p><span class="panel-k">Outcome:</span> {{open until … , or what happened}}</p>
+</div></div>
+
+<div class="tstrip">
+  <!-- REPEAT ×7, short names: Hard limits, Already moving, Direction, not date, Adaptation, Wish vs forecast, Who pays, Old rules -->
+  <div class="tc"><div class="pc pn">{{x icon}}</div><span>Hard limits</span></div>
+  <div class="tot">{{1}}<span>of 7</span></div>
+</div>
+
+<p><strong>{{Bold lead: the bottom line in one sentence.}}</strong> {{2 to 4 sentences: how well argued as stated, what the evidence says, the tier, and that one AI grader made this grade.}}</p>
+
+<!-- OPTIONAL: user's wording differs from the original (discovery tint) -->
+<div class="note dis"><p><strong>{{e.g. The 2036 Date Is Not in the Original.}}</strong> {{explanation}}</p></div>
+
+<ul class="toc"><li><a href="#grade">The grade, factor by factor</a></li><li><a href="#tests">Test by test</a></li><li><a href="#logic">The argument</a></li><li><a href="#facts">Fact-check</a></li><li><a href="#numbers">The numbers</a></li><li><a href="#fix">What would make it pass</a></li><li><a href="#next">Where to dig next</a></li><li><a href="#sources">Sources</a></li></ul>
+
+<h2 id="grade">{{Finding About the Density, e.g. No Factor Rises Above Reasoned}}</h2>
+<figure class="fig"><div class="fig-title">{{Speaker}}’s forecast against the seven tests, factor by factor</div>
+  <div class="legend"><span><i class="d0"></i>Not addressed</span><span><i class="d1"></i>Asserted</span><span><i class="d2"></i>Reasoned</span><span><i class="d3"></i>Specific</span><span><i class="d4"></i>Evidenced</span></div>
+  <div class="legend"><span class="tray"><span class="s0">Not considered</span><span class="s1">Considered and set aside</span><span class="s2">Used</span><span class="s3">Load-bearing</span></span></div>
+  <div class="scroll"><div class="dm">
+    <!-- REPEAT per test. title = depth word + evidence quote (hover adds the quote only). -->
+    <div class="dr"><div class="dn">Hard limits</div><div class="pc pn">{{icon}}</div><div class="dcs">
+      <div class="dc d1" title="Asserted: “…”">Quantified anchor</div><div class="dc d0">Primary source</div><div class="dc d0">Independent source</div><div class="dc d2">Load-bearer named</div><div class="dc na">Time lock stated</div><div class="dc d0">Binds regardless of belief</div></div></div>
+    <!-- Tray row only under tests 1 and 4; span = that row's factor count (6 or 5) -->
+    <div class="dr dt"><div></div><div></div><div class="dcs"><div class="tray" style="grid-column:span 6"><span class="s3">Capacity</span><span class="s0">People</span></div></div></div>
+  </div></div>
+</figure>
+<p><strong>{{Bold lead naming the densest and thinnest tests.}}</strong> {{Where a pass rests on assertion, and the components that clearly apply but were not considered. No totals.}}</p>
+
+<h2 id="tests">{{Finding, e.g. The Evidence Supports the Direction but Not the Pace}}</h2>
+<div class="cards">
+  <!-- REPEAT ×7. Chips: v pos Supports, v neg Undermines, v dis Stake found or Context, v neu Missing -->
+  <div class="card"><h3><span class="pc pn">{{icon}}</span>1. Hard limits</h3>
+    <p>{{why this mark, citing factors}}</p>
+    <p><span class="v neg">Undermines</span>{{against the evidence, with source}}</p></div>
+</div>
+
+<h2 id="logic">{{Finding About the Argument}}</h2>
+<div class="nr"><div class="nri"><div class="nrn">1</div><p><strong>{{Step lead.}}</strong> {{step}}</p></div><!-- REPEAT --></div>
+<p><strong>{{Unstated assumptions, as a lead.}}</strong> {{…}}</p>
+<div class="note pos"><p><strong>{{The crux as a finding.}}</strong> {{what the evidence says about it}}</p></div><!-- tint by what the evidence says: pos, neg or dis -->
+
+<h2 id="facts">{{Finding About the Premises}}</h2>
+<table class="tbl"><thead><tr><th>Premise</th><th>Verdict</th><th>Source</th></tr></thead><tbody>
+  <tr><td>{{premise}}</td><td><span class="v neu">Partly</span>{{detail}}</td><td>{{organisation, publication}}</td></tr><!-- REPEAT -->
+</tbody></table>
+
+<h2 id="numbers">{{Finding From the Numbers}}</h2>
+<div class="tiles"><div class="tile"><div class="n">{{1.5}}</div><div class="l">{{at most eight words}}</div></div><!-- ≤3 --></div>
+<!-- OPTIONAL one chart. Width = value / max × 100%. Observed series b3 (teal), targets b4 (ochre); never #2B63B0 on this page. -->
+<figure class="fig"><div class="fig-title">{{Measure, unit, period}}</div>
+  <div class="bars"><div>{{label}}</div><div class="bw"><div class="bar b3" style="width:{{%}}"></div><span class="bv">{{value}}</span></div></div>
+</figure>
+<p><strong>{{Bold lead interpreting the figure.}}</strong> {{Say the figures are estimated, and give the inputs and sources.}}</p>
+
+<h2 id="fix">{{Finding, e.g. Five Changes Would Make It Pass}}</h2>
+<div class="nr"><div class="nri"><div class="nrn">1</div><p><strong>{{Change.}}</strong> {{detail, with the factor it fixes}}</p></div></div>
+<div class="note pos"><p><strong>A version that passes.</strong> {{rewritten claim}}</p></div>
+
+<h2 id="next">{{Finding, e.g. Four Checks Would Settle the Open Questions}}</h2>
+<div class="nr"><div class="nri"><div class="nrn">1</div><p><strong>{{Move.}}</strong> Would settle {{what}}.</p></div></div>
+
+<h2 id="sources">Sources</h2>
+<ol class="refs"><li>{{Organisation}}, <em>{{Publication title}}</em>, {{date}}. <a href="{{url}}">{{url}}</a></li><!-- REPEAT; plain text, no box --></ol>
+
+<p class="credit">{{AUTHOR NAME}}, co-authored by Claude</p>
+</div></body></html>
